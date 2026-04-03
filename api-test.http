@@ -1,0 +1,58 @@
+@baseUrl = http://localhost:3000/api
+
+### 1. Register a new user (This will be an ADMIN since it's the first user)
+# @name register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "strongpassword123"
+}
+
+### 2. Login to get a JWT Token
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "strongpassword123"
+}
+
+### Extract token from login response
+@authToken = {{login.response.body.token}}
+
+### 3. Create a Financial Record (Needs Admin Token)
+POST {{baseUrl}}/records
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "amount": 2500,
+  "type": "INCOME",
+  "category": "Salary",
+  "date": "2026-04-01T00:00:00Z",
+  "notes": "April Salary"
+}
+
+### 4. Create an Expense Record
+POST {{baseUrl}}/records
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "amount": 100,
+  "type": "EXPENSE",
+  "category": "Groceries",
+  "date": "2026-04-03T00:00:00Z",
+  "notes": "Weekly groceries"
+}
+
+### 5. Fetch all records
+GET {{baseUrl}}/records
+Authorization: Bearer {{authToken}}
+
+### 6. view the Dashboard Summary
+GET {{baseUrl}}/dashboard/summary
+Authorization: Bearer {{authToken}}
